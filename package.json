@@ -1,0 +1,46 @@
+{
+  "name": "hulu_guzo_admin",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "chart.js": "^4.5.1",
+    "chartjs-plugin-datalabels": "^2.2.0",
+    "file-saver": "^2.0.5",
+    "framer-motion": "^12.9.2",
+    "html2canvas": "^1.4.1",
+    "html2canvas-oklch": "^1.5.0-alpha.0",
+    "html5-qrcode": "^2.3.8",
+    "jspdf": "^3.0.4",
+    "lucide-react": "^0.548.0",
+    "mysql2": "^3.14.3",
+    "next": "^16.1.1",
+    "next-auth": "^4.24.7",
+    "qr-scanner": "^1.4.2",
+    "react": "^18.3.1",
+    "react-chartjs-2": "^5.3.1",
+    "react-dom": "^18.3.1",
+    "react-qr-code": "^2.0.18",
+    "react-qr-scanner": "^1.0.0-alpha.11",
+    "react-select": "^5.10.2",
+    "recoil": "^0.7.7",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3",
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/react": "^18.3.1",
+    "@types/react-dom": "^18.3.1",
+    "eslint": "^9",
+    "eslint-config-next": "15.5.2",
+    "tailwindcss": "^4",
+    "typescript": "^5"
+  }
+}

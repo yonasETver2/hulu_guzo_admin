@@ -1,0 +1,17 @@
+.zZero {
+  position: relative;
+  z-index: 1 !important;
+}
+
+@media (max-width: 470px) {
+  .small {
+    width: 100px !important;
+  }
+}
+
+@media (min-width: 694px) and (max-width: 1199px) {
+  .med {
+    width: 150px !important;
+  }
+}
+
