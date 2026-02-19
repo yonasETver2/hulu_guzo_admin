@@ -37,7 +37,7 @@ const endYear = currentYear + 5; // 5 years after
 
 const years = Array.from(
   { length: endYear - startYear + 1 }, // total number of years
-  (_, i) => startYear + i
+  (_, i) => startYear + i,
 );
 
 export const yearOptions = years
@@ -171,7 +171,7 @@ function gregorianToEthiopianDateTime(date: Date): EthiopianDateTime {
   const newYear = new Date(gYear, 8, ethiopianNewYearDay);
 
   let daysDiff = Math.floor(
-    (date.getTime() - newYear.getTime()) / (1000 * 60 * 60 * 24)
+    (date.getTime() - newYear.getTime()) / (1000 * 60 * 60 * 24),
   );
 
   let ethYear = gYear - (daysDiff >= 0 ? 7 : 8);
@@ -180,7 +180,7 @@ function gregorianToEthiopianDateTime(date: Date): EthiopianDateTime {
     const prevNewYear = new Date(gYear - 1, 8, (gYear - 1) % 4 === 0 ? 12 : 11);
 
     daysDiff = Math.floor(
-      (date.getTime() - prevNewYear.getTime()) / (1000 * 60 * 60 * 24)
+      (date.getTime() - prevNewYear.getTime()) / (1000 * 60 * 60 * 24),
     );
   }
 
@@ -278,7 +278,7 @@ export function gregorianToEthiopianDate(date: Date): EthiopianDate {
   const newYear = new Date(gYear, 8, ethiopianNewYearDay);
 
   let daysDiff = Math.floor(
-    (date.getTime() - newYear.getTime()) / (1000 * 60 * 60 * 24)
+    (date.getTime() - newYear.getTime()) / (1000 * 60 * 60 * 24),
   );
 
   let ethYear = gYear - (daysDiff >= 0 ? 7 : 8);
@@ -287,7 +287,7 @@ export function gregorianToEthiopianDate(date: Date): EthiopianDate {
     const prevNewYear = new Date(gYear - 1, 8, (gYear - 1) % 4 === 0 ? 12 : 11);
 
     daysDiff = Math.floor(
-      (date.getTime() - prevNewYear.getTime()) / (1000 * 60 * 60 * 24)
+      (date.getTime() - prevNewYear.getTime()) / (1000 * 60 * 60 * 24),
     );
   }
 
@@ -608,7 +608,7 @@ export const sortedRegions = regions.sort((a, b) => a.en.localeCompare(b.en));
 
 // Method to sort cities ascending by English name
 export const sortedDestinationCityPair = destinationCityPair.sort((a, b) =>
-  a.en.localeCompare(b.en)
+  a.en.localeCompare(b.en),
 );
 
 //get amharic city

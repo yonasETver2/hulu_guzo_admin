@@ -25,14 +25,21 @@ export default function CheckConflict() {
     try {
       const res = await fetch("/api/ConsistancyChecker", {
         method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ type: selectedCheck }),
       });
 
-      if (!res.ok) throw new Error("Failed to fetch consistency data");
+      if (!res.ok) {
+        throw new Error("Failed to fetch consistency data");
+      }
 
       const data = await res.json();
-      if (data.success) setResults(data.data);
-      else setError(data.error || "Unknown error");
+
+      if (data.success) {
+        setResults(Array.isArray(data.data) ? data.data : []);
+      } else {
+        setError(data.error || "Unknown error");
+      }
     } catch (err: any) {
       setError(err.message || "Error running consistency check");
     } finally {
@@ -135,13 +142,13 @@ export default function CheckConflict() {
               ? "Checking..."
               : "በመመልከት ላይ..."
             : status.setting?.lang === "en"
-            ? "Run Check"
-            : "ምልከታ ያሩጡ"}
+              ? "Run Check"
+              : "ምልከታ ያሩጡ"}
         </button>
       </div>
 
       {/* Results */}
-      <div className="mt-6 max-h-[400px] text-center overflow-auto">
+      <div className="mt-6 max-h-[350px] text-center overflow-auto">
         {error && <p className="text-red-600">{error}</p>}
 
         <ResultsTable results={results} status={status} />

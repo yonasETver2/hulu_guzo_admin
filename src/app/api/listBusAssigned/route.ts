@@ -1,5 +1,5 @@
 // File: /src/app/api/listBusAssigned/route.ts
-import { query } from "@/lib/db_hulu_guzo";
+import { query } from "@/lib/db_hulu_guzo"; // Assuming query helper is set up for PostgreSQL
 import { CONST } from "@/tools/constants";
 
 const providerID = CONST.transporterID.id;
@@ -28,23 +28,23 @@ export async function POST(request: Request) {
         {
           status: 400,
           headers: { "Content-Type": "application/json" },
-        }
+        },
       );
     }
 
-    // Call procedure and assert type as array of arrays
-    const result = (await query(
-      "CALL get_bus_assignments_with_staff_by_provider (?, ?, ?)",
-      [providerID, sortColumn, sortDirection]
-    )) as BusAssignment[][];
+    // Call PostgreSQL function (use SELECT instead of CALL)
+    const result = await query(
+      `SELECT * FROM get_bus_assignments_with_staff_by_provider($1::int, $2::text, $3::text)`,
+      [providerID, sortColumn, sortDirection],
+    );
 
-    // ✅ result[0] is now known to be BusAssignment[]
+    // ✅ Return result directly (PostgreSQL returns a flat array of rows)
     return new Response(
-      JSON.stringify({ success: true, data: result[0] }),
+      JSON.stringify({ success: true, data: result }), // result is now directly the array of bus assignments
       {
         status: 200,
         headers: { "Content-Type": "application/json" },
-      }
+      },
     );
   } catch (error: any) {
     console.error("API Error:", error);
@@ -53,7 +53,7 @@ export async function POST(request: Request) {
       {
         status: 500,
         headers: { "Content-Type": "application/json" },
-      }
+      },
     );
   }
 }

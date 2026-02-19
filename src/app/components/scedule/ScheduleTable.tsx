@@ -74,7 +74,7 @@ export default function ScheduleTable({
         <div className="flex justify-center">
           <div className="p-4 space-y-2 overflow-x-auto">
             <div
-              className={`w-full md:h-[290px] overflow-y-auto  ${
+              className={`w-full md:h-[250px] overflow-y-auto  ${
                 status.setting?.theme === "light" ? "bg-white" : "bg-gray-900"
               }`}
             >

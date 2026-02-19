@@ -44,7 +44,7 @@ interface ToSelectorProps {
 
   // Handlers
   handelToFocus: () => void;
-  handelCityInpuTwo: () => void;
+  handelCityInpuTwo: (e: React.ChangeEvent<HTMLInputElement>) => void;
   handelAllTwo: () => void;
   handelFavTwo: () => void;
   handelSearchTwo: () => void;
@@ -54,7 +54,6 @@ interface ToSelectorProps {
   setSelectedCityTwo: (value: string) => void;
   setSelectedCityTwoAmh: (value: string) => void;
 }
-
 
 export default function ToSelector({
   status,
@@ -87,7 +86,7 @@ export default function ToSelector({
 
   setSelectedCityTwo,
   setSelectedCityTwoAmh,
-} : ToSelectorProps) {
+}: ToSelectorProps) {
   const lang = status.setting?.lang;
   const theme = status.setting?.theme;
 
@@ -115,7 +114,6 @@ export default function ToSelector({
         />
 
         <input
-          onMouseLeave={handelCityInpuTwo}
           onFocus={handelToFocus}
           className="border-1 border-gray-300 rounded-md px-2"
           type="text"

@@ -203,10 +203,10 @@ function Seat() {
         // fetch bus type and seats in parallel
         const [typeRes, seatsRes] = await Promise.all([
           fetch(
-            `/apiTicket/getBusType?provider_id=${providerId}&bus_code=${busCode}`
+            `/api/getBusType?provider_id=${providerId}&bus_code=${busCode}`
           ),
           fetch(
-            `/apiTicket/getBusSeats?provider_id=${providerId}&bus_code=${busCode}`
+            `/api/getBusSeats?provider_id=${providerId}&bus_code=${busCode}`
           ),
         ]);
 
@@ -273,7 +273,7 @@ function Seat() {
         ).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
         const t24 = to24Hour(tripData.trip_time ?? null);
 
-        const url = `/apiTicket/getBookedSeats?provider_id=${tripData.provider_id}&departure_date=${dateOnly}&departure_time=${t24}&trip_type=${tripKey}&bus_code=${tripData.bus_code}`;
+        const url = `/api/getBookedSeats?provider_id=${tripData.provider_id}&departure_date=${dateOnly}&departure_time=${t24}&trip_type=${tripKey}&bus_code=${tripData.bus_code}`;
         const res = await fetch(url);
         if (!res.ok) throw new Error("bad");
 

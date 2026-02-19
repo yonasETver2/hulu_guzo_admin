@@ -9,23 +9,30 @@ export async function POST(req: Request) {
     if (!sign_up_id || !role_name || !menu_ids || !Array.isArray(menu_ids)) {
       return NextResponse.json(
         { message: "User, role name, and menu IDs are required" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
-    // API POST
+    // Convert menu IDs array to JSON string
     const menuIdsJSON = JSON.stringify(menu_ids);
 
-    await query("CALL AssignUserRole(?, ?, ?, ?)", [
-      sign_up_id,
-      role_name,
-      description || "",
-      menuIdsJSON,
-    ]);
+    // ✅ Neon/Postgres CALL syntax with placeholders
+    await query(
+      `SELECT * FROM "AssignUserRole"($1::int, $2::text, $3::text, $4::jsonb)`,
+      [
+        Number(sign_up_id),
+        role_name,
+        description || "",
+        menu_ids, // pass the array directly, NOT JSON.stringify
+      ],
+    );
 
     return NextResponse.json({ message: "Role assigned successfully" });
-  } catch (error) {
-    console.error(error);
-    return NextResponse.json({ message: "Server error" }, { status: 500 });
+  } catch (error: any) {
+    console.error("AssignUserRole API Error:", error);
+    return NextResponse.json(
+      { message: error.message || "Server error" },
+      { status: 500 },
+    );
   }
 }

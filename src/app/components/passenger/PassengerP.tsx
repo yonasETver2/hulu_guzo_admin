@@ -21,8 +21,6 @@ interface Passenger {
   pay_account: string;
 }
 
-
-
 const columnMap = {
   Name: "full_name",
   Tiket: "tiket_number",
@@ -45,9 +43,8 @@ export default function PassengerP() {
   const travelTime = searchParams.get("travel_time");
 
   const [passengers, setPassengers] = useState<Passenger[]>([]);
-const [loading, setLoading] = useState(true);
-const [error, setError] = useState<string | null>(null);
-
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const [isOpenSort, setIsOpenSort] = useState(false);
   const [sortDirections, setSortDirections] = useState<
@@ -62,7 +59,7 @@ const [error, setError] = useState<string | null>(null);
   });
 
   const [sortIndex, setSortIndex] = useState(7);
- const [isInfo, setIsInfo] = useState<number | null>(null);
+  const [isInfo, setIsInfo] = useState<number | null>(null);
   const [isCross, setIsCross] = useState(false);
   const [isVisibleInfo, setIsVisibleInfo] = useState<number | null>(null);
 
@@ -75,7 +72,7 @@ const [error, setError] = useState<string | null>(null);
 
   const fetchPassengers = async (
     sortOption: keyof typeof columnMap = "Name",
-    sortDirection: "asc" | "desc" = "asc"
+    sortDirection: "asc" | "desc" = "asc",
   ) => {
     if (
       !busCode ||
@@ -122,11 +119,10 @@ const [error, setError] = useState<string | null>(null);
     fetchPassengers(option, newDirection);
   };
 
- const sortOptions: SortKey[] =
-  status.setting?.lang === "en"
-    ? ["Name", "Tiket", "Seat"]
-    : ["ስም", "ቲኬት", "ወንበር"];
-
+  const sortOptions: SortKey[] =
+    status.setting?.lang === "en"
+      ? ["Name", "Tiket", "Seat"]
+      : ["ስም", "ቲኬት", "ወንበር"];
 
   useEffect(() => {
     fetchPassengers();

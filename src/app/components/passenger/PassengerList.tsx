@@ -63,7 +63,7 @@ export default function PassengerList({
     const confirmDelete = window.confirm(
       status.setting?.lang === "en"
         ? "Are you sure you want to cancel this travel?"
-        : "እርግጠኛ ነህ ይህን ጉዞ ማሰረዝ ይፈልጋሉ?"
+        : "እርግጠኛ ነህ ይህን ጉዞ ማሰረዝ ይፈልጋሉ?",
     );
     if (!confirmDelete) return;
 
@@ -83,16 +83,16 @@ export default function PassengerList({
         alert(
           status.setting?.lang === "en"
             ? "Travel canceled successfully"
-            : "ጉዞ ተሰርዟል"
+            : "ጉዞ ተሰርዟል",
         );
         setPassengers((prev) =>
-          prev.filter((p) => p.tiket_number !== passenger.tiket_number)
+          prev.filter((p) => p.tiket_number !== passenger.tiket_number),
         );
       } else {
         alert(
           status.setting?.lang === "en"
             ? data.error || "Failed to cancel travel"
-            : data.error || "ጉዞ ማሰረዝ አልተሳካምም"
+            : data.error || "ጉዞ ማሰረዝ አልተሳካምም",
         );
       }
     } catch {
@@ -205,14 +205,14 @@ export default function PassengerList({
                               <span>
                                 {status.setting?.lang === "en"
                                   ? formatGreg12Hour(
-                                      new Date(passenger.tiketed_date)
+                                      new Date(passenger.tiketed_date),
                                     )
                                   : formatEthiopianTime(
                                       parseAmPmTime(
                                         formatGreg12Hour(
-                                          new Date(passenger.tiketed_date)
-                                        )
-                                      )
+                                          new Date(passenger.tiketed_date),
+                                        ),
+                                      ),
                                     )}
                               </span>{" "}
                               <span className="underline underline-offset-2 decoration-blue-500 text-blue-500">

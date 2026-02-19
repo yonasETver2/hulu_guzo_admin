@@ -3,7 +3,7 @@
 import React, { useEffect, useState, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useGlobalState } from "@/app/globalContext/GlobalState";
-import dynamic from 'next/dynamic';
+import dynamic from "next/dynamic";
 
 // Dynamically import components to avoid server-side rendering issues
 const PaymentStatus = dynamic(() => import("./PaymentStatus"), { ssr: false });
@@ -39,7 +39,7 @@ const PaymentCodeClient = () => {
     if (!paymentId) return;
     const interval = setInterval(async () => {
       try {
-        const res = await fetch(`/apiTicket/checkPayment?paymentId=${paymentId}`);
+        const res = await fetch(`/api/checkPayment?paymentId=${paymentId}`);
         const data = await res.json();
         setPaymentStatus(data.status?.toUpperCase() || "PENDING");
         setMessage(data.message);
@@ -65,7 +65,7 @@ const PaymentCodeClient = () => {
     const timer = setInterval(() => {
       const remaining = Math.max(
         Math.floor((expiryTime - Date.now()) / 1000),
-        0
+        0,
       );
       setRemainingTime(remaining);
       if (remaining <= 0) {
@@ -79,7 +79,7 @@ const PaymentCodeClient = () => {
 
   useEffect(() => {
     if (paymentStatus === "PAID") {
-      router.push("/ticketComponents/home");
+      router.push("/components/home");
       localStorage.clear();
       sessionStorage.clear();
     } else if (paymentStatus === "EXPIRED" || paymentStatus === "CANCELED") {

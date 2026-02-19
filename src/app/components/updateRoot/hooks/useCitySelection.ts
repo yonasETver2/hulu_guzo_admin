@@ -322,6 +322,7 @@ const [searchedDestinationCities, setSearchedDestinationCities] = useState<City[
     handelExClick,
     handelExHover,
     setSelectedCityAmh,
+    setSelectedCityTwo,
     setSelectedCityTwoAmh,
     setFavoriteCities,
     setFavoriteCitiesTwo,

@@ -9,7 +9,6 @@ import YearMonthPicker from "./YearMonthPicker";
 import ScheduleTable from "./ScheduleTable";
 
 export default function SceduleP() {
-  
   const data = useScheduleData();
 
   return (

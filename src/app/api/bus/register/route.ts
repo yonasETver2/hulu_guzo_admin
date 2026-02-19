@@ -7,25 +7,35 @@ export async function POST(req: Request) {
     const { plate, busCode, passSeat, busType, transporterID } = body;
 
     if (!plate || !busCode || !passSeat || !busType) {
-      return NextResponse.json({ success: false, error: "Missing fields" });
+      return NextResponse.json(
+        { success: false, error: "Missing fields" },
+        { status: 400 },
+      );
     }
 
     try {
-      // Call stored procedure
-      await query("CALL registerBus(?,?, ?, ?, ?)", [
-        plate,
-        busCode,
-        passSeat,
-        busType,
-        transporterID,
-      ]);
+      // ✅ Neon/Postgres CALL with placeholders and type casts
+      await query(
+        `SELECT * FROM registerbus (
+          $1::text,
+          $2::text,
+          $3::int,
+          $4::text,
+          $5::int
+        )`,
+        [plate, busCode, passSeat, busType, transporterID],
+      );
 
       return NextResponse.json({
         success: true,
         message: "Bus registered successfully",
       });
     } catch (err: any) {
-      if (err.message.includes("Duplicate")) {
+      // Handle unique/duplicate errors from Postgres
+      if (
+        err.code === "23505" || // unique_violation
+        (err.message && err.message.toLowerCase().includes("duplicate"))
+      ) {
         return NextResponse.json({
           success: false,
           error: "Plate number or bus code already exists",
@@ -35,6 +45,9 @@ export async function POST(req: Request) {
     }
   } catch (error: any) {
     console.error("Register Bus Error:", error);
-    return NextResponse.json({ success: false, error: error.message });
+    return NextResponse.json(
+      { success: false, error: error.message },
+      { status: 500 },
+    );
   }
 }

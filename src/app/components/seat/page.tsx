@@ -44,33 +44,38 @@ export default function BusSeat() {
   // -----------------------
   // Update Seats from API
   // -----------------------
-  const handleUpdate = async () => {
-    if (!selectedBus) return alert("Please select a bus type first");
+const handleUpdate = async () => {
+  if (!selectedBus) return alert("Please select a bus type first");
 
-    try {
-      const res = await fetch(
-        `/api/getSeats?category_type=${encodeURIComponent(
-          selectedBus
-        )}&provider_id=${CONST.transporterID.id}`
-      );
-      const data = await res.json();
-      if (!res.ok || !data.success) throw new Error(data.error || "Failed");
+  try {
+    const res = await fetch(
+      `/api/getSeats?category_type=${encodeURIComponent(
+        selectedBus
+      )}&provider_id=${CONST.transporterID.id}`
+    );
+    const data = await res.json();
 
-      const updatedSeats: Record<string, string> = {};
-      data.seats.forEach((seat: any) => {
-        updatedSeats[`${seat.row}-${seat.col}`] = seat.seat_number || "";
-      });
+    if (!res.ok || !data.success) throw new Error(data.error || "Failed");
 
-      setSeatIds({
-        ...updatedSeats,
-        rowSeats: data.rowSeats,
-        blankIndices: data.blankIndices,
-      });
-    } catch (err: any) {
-      console.error(err);
-      alert(err.message || "Failed to fetch assigned seats");
-    }
-  };
+    // Map seats to keys matching SeatMap format: "row-col"
+    const seatNumbers: Record<string, string> = {};
+    data.seats.forEach((seat: any) => {
+      const key = `${seat.seat_row}-${seat.seat_col}`;
+      seatNumbers[key] = seat.seat_number || "";
+    });
+
+    // Update state with both layout and seat numbers
+    setSeatIds({
+      ...seatNumbers, // seat numbers first
+      rowSeats: data.rowSeats, 
+      blankIndices: data.blankIndices,
+    });
+  } catch (err: any) {
+    console.error("Fetch seats error:", err);
+    alert(err.message || "Failed to fetch assigned seats");
+  }
+};
+
 
   // -----------------------
   // Submit Seat Assignments

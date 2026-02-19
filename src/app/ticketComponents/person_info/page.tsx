@@ -85,12 +85,12 @@ function PersonIn() {
 
         const url =
           tripType === "one-way"
-            ? `/apiTicket/getStation?source_city=${encodeURIComponent(
+            ? `/api/getStation?source_city=${encodeURIComponent(
                 cityOne
               )}&destination_city=${encodeURIComponent(
                 cityTwo
               )}&provider_id=${provider_id}`
-            : `/apiTicket/getStation?source_city=${encodeURIComponent(
+            : `/api/getStation?source_city=${encodeURIComponent(
                 cityTwo
               )}&destination_city=${encodeURIComponent(
                 cityOne

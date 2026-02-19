@@ -25,17 +25,16 @@ export default function AssignConductor() {
     submitForm,
   } = useAssignConductorForm();
 
- const [users, setUsers] = useState<any[]>([]); 
-const [selectedUser, setSelectedUser] = useState<number | null>(null);
-const [open, setOpen] = useState(false);
-
+  const [users, setUsers] = useState<any[]>([]);
+  const [selectedUser, setSelectedUser] = useState<number | null>(null);
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     async function loadUsers() {
       try {
         const res = await fetch("/api/getSupportiveStaffName");
-        const data = await res.json();
-        if (data.success) setUsers(data.data);
+const data = await res.json();
+if (data.success) setUsers(data.data);
       } catch {}
     }
     loadUsers();
@@ -62,7 +61,9 @@ const [open, setOpen] = useState(false);
         }`}
       >
         <p className="text-lg sm:text-2xl font-semibold">
-          {lang === "en" ? "Register Bus Conductor Credentials" : "የአውቶብስ ረዳት መለያ ይመዝግቡ"}
+          {lang === "en"
+            ? "Register Bus Conductor Credentials"
+            : "የአውቶብስ ረዳት መለያ ይመዝግቡ"}
         </p>
       </div>
 
@@ -144,8 +145,8 @@ const [open, setOpen] = useState(false);
                 ? "Creating..."
                 : "በመፍጠር ላይ..."
               : lang === "en"
-              ? "Create User"
-              : "ተጠቃሚ ይፍጠሩ"}
+                ? "Create User"
+                : "ተጠቃሚ ይፍጠሩ"}
           </button>
         </form>
       </div>

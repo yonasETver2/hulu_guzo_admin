@@ -2,9 +2,10 @@ import { NextResponse } from "next/server";
 import { query } from "@/lib/db_hulu_guzo";
 
 type Seat = {
-  seat_no: string;
+  seat_number: string;
+  seat_row: number;
+  seat_col: number;
   is_booked: boolean;
-  // add other fields returned by your stored procedure
 };
 
 export async function GET(req: Request) {
@@ -17,21 +18,23 @@ export async function GET(req: Request) {
       return NextResponse.json({ success: false, error: "Missing params" });
     }
 
-    // ✅ Tell TypeScript that query returns Seat[][]
-    const seatsResult = (await query(`CALL getSeatsByCategory(?, ?)`, [
-      provider_id,
-      category_type,
-    ])) as Seat[][];
+    // ✅ Query Postgres function
+    const seatsResult = await query(
+      `SELECT * FROM get_seats_by_category($1::int, $2::text)`,
+      [parseInt(provider_id, 10), category_type]
+    );
 
-    const seats = seatsResult?.[0] || []; // MySQL procedure returns first array
+    const seats: Seat[] = (seatsResult.rows || []).map((row: any) => ({
+      seat_number: row.seat_number,
+      seat_row: row.seat_row,
+      seat_col: row.seat_col,
+      is_booked: false,
+    }));
 
-    // Define the seat layout for each bus type
+    // Bus layouts
     const busLayout: Record<
       string,
-      {
-        rowSeats: Record<number, number>;
-        blankIndices: Record<number, number[]>;
-      }
+      { rowSeats: Record<number, number>; blankIndices: Record<number, number[]> }
     > = {
       "Large Bus": {
         rowSeats: { 1: 17, 2: 17, 3: 1, 4: 17, 5: 17 },
@@ -43,10 +46,7 @@ export async function GET(req: Request) {
       },
     };
 
-    const layout = busLayout[category_type] || {
-      rowSeats: {},
-      blankIndices: {},
-    };
+    const layout = busLayout[category_type] || { rowSeats: {}, blankIndices: {} };
 
     return NextResponse.json({
       success: true,
@@ -55,7 +55,7 @@ export async function GET(req: Request) {
       blankIndices: layout.blankIndices,
     });
   } catch (err: any) {
-    console.error(err);
+    console.error("getSeats API Error:", err);
     return NextResponse.json({ success: false, error: err.message });
   }
 }

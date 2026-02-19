@@ -28,7 +28,7 @@ export default function Tiket() {
 
     const load = async () => {
       try {
-        const res = await fetch(`/apiTicket/getTiket?userId=${user_id}`);
+        const res = await fetch(`/api/getTiket?userId=${user_id}`);
         const data = await res.json();
         setTickets(data.success ? data.data : []);
       } catch (err: any) {

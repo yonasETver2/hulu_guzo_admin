@@ -5,11 +5,11 @@ import { useRouter } from "next/navigation";
 import { useGlobalState } from "@/app/globalContext/GlobalState";
 import { CityInput } from "./city/CityInput";
 import { ExchangeButton } from "./exchange/ExchangeButton";
-import ActionButtons from "../commonComponent/TopActionBar/ActionButtons";
 import TripDatePassenger from "./TripDatePassenger";
 import TripTypeSelector from "./TripTypeSelector";
 import TripSearchButton from "./TripSearchButton";
 import { useHomePageState } from "./hooks/useHomePageState";
+import ActionButtons from "../commonComponent/TopActionBar/ActionButtons";
 
 function HomePage() {
   //states
@@ -178,7 +178,7 @@ function HomePage() {
       alert(
         status.setting?.lang === "en"
           ? "Departure and Destination cannot be the same city"
-          : "መነሻ እና መዳረሻ ተመሳሳይ ከተማ መሆን የለበትም"
+          : "መነሻ እና መዳረሻ ተመሳሳይ ከተማ መሆን የለበትም",
       );
       return;
     }
@@ -193,7 +193,7 @@ function HomePage() {
       alert(
         status.setting?.lang === "en"
           ? "Departure and Destination cannot be the same city"
-          : "መነሻ እና መዳረሻ ተመሳሳይ ከተማ መሆን የለበትም"
+          : "መነሻ እና መዳረሻ ተመሳሳይ ከተማ መሆን የለበትም",
       );
       return;
     }
@@ -217,7 +217,7 @@ function HomePage() {
   };
 
   const handelNumberPassenger = (
-    event: React.ChangeEvent<HTMLInputElement>
+    event: React.ChangeEvent<HTMLInputElement>,
   ) => {
     const value = Number(event.target.value);
     setNumberPassengerFirst(value);
@@ -227,7 +227,7 @@ function HomePage() {
   };
 
   const handelNumberPassengerRound = (
-    event: React.ChangeEvent<HTMLInputElement>
+    event: React.ChangeEvent<HTMLInputElement>,
   ) => {
     const value = Number(event.target.value);
     setNumberPassengerRound(value);
@@ -347,7 +347,7 @@ function HomePage() {
         bodyData.passengerCountRound = numberPassengerRound;
       }
 
-      const res = await fetch("/apiTicket/searchTrip", {
+      const res = await fetch("/api/searchTrip", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(bodyData),
@@ -358,7 +358,7 @@ function HomePage() {
         throw new Error(
           data.message || status.setting?.lang === "en"
             ? "Something went wrong"
-            : "የሆነ ችግር አጋጥሟል"
+            : "የሆነ ችግር አጋጥሟል",
         );
 
       sessionStorage.setItem("searchResults", JSON.stringify(data));
@@ -366,7 +366,7 @@ function HomePage() {
       router.push(
         `/ticketComponents/result?tripType=${tripType}&cityOne=${selectedCity}&cityTwo=${selectedCityTwo}&numPass=${numberPassengerFirst}&numPassTwo=${
           roundTripClick ? numberPassengerRound : 0
-        }`
+        }`,
       );
     } catch (error: any) {
       alert(error.message);

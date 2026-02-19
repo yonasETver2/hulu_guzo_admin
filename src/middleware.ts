@@ -1,10 +1,10 @@
-import { NextResponse } from "next/server";
-import { withAuth } from "next-auth/middleware"; // Ensure you're using withAuth
+// src/middleware.ts
+import { withAuth } from "next-auth/middleware";
 
-// Export the middleware function directly
+// Export the function correctly
 export { withAuth as middleware };
 
-// Your matcher configuration
+// Optional: matcher to specify which paths to protect
 export const config = {
-  matcher: ["/pages/service/:path*", "/pages/about/:path*"], // Protect paths under /pages/about
+  matcher: ["/service/:path*", "/about/:path*"],  // Protect routes under /service and /about
 };

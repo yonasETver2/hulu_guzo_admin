@@ -254,7 +254,7 @@ export function useHomePageState() {
   useEffect(() => {
     const fetchProviders = async () => {
       try {
-        const res = await fetch("/apiTicket/getProviderNamePhone");
+        const res = await fetch("/api/getProviderNamePhone");
         const data = await res.json();
         if (Array.isArray(data)) setProviders(data);
       } catch (err) {

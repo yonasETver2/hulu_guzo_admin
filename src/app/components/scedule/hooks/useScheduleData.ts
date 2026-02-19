@@ -5,10 +5,8 @@ import * as XLSX from "xlsx";
 import { useGlobalState } from "@/app/globalContext/GlobalState";
 import { months, currentYear, yearOptions } from "@/tools/constants";
 
-
 type SortKey = "busCode" | "from" | "to" | "date";
 type SortDirection = "asc" | "desc";
-
 
 export default function useScheduleData() {
   const { status } = useGlobalState();
@@ -45,7 +43,7 @@ export default function useScheduleData() {
   const [isExcelTwo, setIsExcelTwo] = useState(false);
   const [selectedMonths, setSelectedMonths] = useState<number[]>([]);
   const [fromDate, setFromDate] = useState<string>(
-    new Date().toISOString().split("T")[0]
+    new Date().toISOString().split("T")[0],
   );
   const [toDate, setToDate] = useState<string>(fromDate);
 
@@ -60,7 +58,7 @@ export default function useScheduleData() {
 
   const handleMonthClick = (index: number) => {
     setSelectedMonths((prev) =>
-      prev.includes(index) ? prev.filter((i) => i !== index) : [...prev, index]
+      prev.includes(index) ? prev.filter((i) => i !== index) : [...prev, index],
     );
   };
 
@@ -79,13 +77,14 @@ export default function useScheduleData() {
           { key: "date", list: "ቀን" },
         ];
 
- const [sortDirections, setSortDirections] = useState<Record<SortKey, SortDirection>>({
-  busCode: "asc",
-  from: "asc",
-  to: "asc",
-  date: "asc",
-});
-
+  const [sortDirections, setSortDirections] = useState<
+    Record<SortKey, SortDirection>
+  >({
+    busCode: "asc",
+    from: "asc",
+    to: "asc",
+    date: "asc",
+  });
 
   const filter =
     status.setting?.lang === "en"
@@ -101,7 +100,7 @@ export default function useScheduleData() {
     );
   };
   const getCityName = (cityItem: any, lang = status.setting?.lang) =>
-    lang === "en" ? cityItem.option ?? "" : cityItem.optionAmh ?? "";
+    lang === "en" ? (cityItem.option ?? "") : (cityItem.optionAmh ?? "");
 
   useEffect(() => {
     async function loadCities() {
@@ -133,14 +132,14 @@ export default function useScheduleData() {
     sourceCity = selectedCities[0] || "",
     destinationCity = selectedCities[1] || "",
     yearParam = selectedOption?.value || null,
-    monthsParam?: number[]
+    monthsParam?: number[],
   ) => {
     try {
+      // Make the API request
       const res = await fetch("/api/getBusSchedule", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          providerId: status.providerId,
           startDate,
           endDate,
           sourceCity,
@@ -151,13 +150,28 @@ export default function useScheduleData() {
           sortDirection: direction.toUpperCase(),
         }),
       });
+
+      // Check if the response is OK
+      if (!res.ok) {
+        throw new Error("Network response was not ok");
+      }
+
+      // Parse the JSON response
       const data = await res.json();
-      if (data.success && data.data.length > 0) setScheduleList(data.data);
-      else {
+
+      // Log the entire response for debugging
+      console.log("Backend response:", data);
+
+      // Check if the response is successful and has data
+      if (data.success && Array.isArray(data.data) && data.data.length > 0) {
+        setScheduleList(data.data);
+      } else {
+        // Empty data, set the state to empty arrays
         setScheduleList([]);
         setPassengers([]);
       }
     } catch (error) {
+      // Log and handle errors
       console.error("Fetch error:", error);
       setScheduleList([]);
       setPassengers([]);
@@ -183,13 +197,13 @@ export default function useScheduleData() {
     filtStartDate,
     filtEndDate,
   }: {
-  index?: number;
-  sortDirection?: string;
-  filtCitySource?: string;
-  filtCityDest?: string;
-  filtStartDate?: string;
-  filtEndDate?: string;
-} = {}) => {
+    index?: number;
+    sortDirection?: string;
+    filtCitySource?: string;
+    filtCityDest?: string;
+    filtStartDate?: string;
+    filtEndDate?: string;
+  } = {}) => {
     let column = "bus_code";
     if (index === 1)
       column =
@@ -211,7 +225,7 @@ export default function useScheduleData() {
       filtStartDate,
       filtEndDate,
       filtCitySource,
-      filtCityDest
+      filtCityDest,
     );
   };
 
@@ -229,20 +243,19 @@ export default function useScheduleData() {
   };
 
   const handleSortClick = (
-  sortItem: { key: SortKey; list: string },
-  index: number
-) => {
-  const newDirection =
-    sortDirections[sortItem.key] === "asc" ? "desc" : "asc";
+    sortItem: { key: SortKey; list: string },
+    index: number,
+  ) => {
+    const newDirection =
+      sortDirections[sortItem.key] === "asc" ? "desc" : "asc";
 
-  setSortDirections((prev) => ({
-    ...prev,
-    [sortItem.key]: newDirection,
-  }));
+    setSortDirections((prev) => ({
+      ...prev,
+      [sortItem.key]: newDirection,
+    }));
 
-  handelSortFilterPara({ index, sortDirection: newDirection });
-};
-
+    handelSortFilterPara({ index, sortDirection: newDirection });
+  };
 
   const handelFilterStart = (e: any) => setFilterStart(e.target.value);
   const handelFilterEnd = (e: any) => setFilterEnd(e.target.value);
@@ -262,7 +275,7 @@ export default function useScheduleData() {
       sourceCity,
       destinationCity,
       yearParam,
-      monthsParam
+      monthsParam,
     );
     setIsOpenFilter(false);
   };
@@ -310,7 +323,10 @@ export default function useScheduleData() {
       alert("No schedule data to export!");
       return;
     }
+
     const wb = XLSX.utils.book_new();
+
+    // --- 1️⃣ Add Schedules sheet ---
     const scheduleData = scheduleList.map((item: any, index: number) => ({
       SN: index + 1,
       "Bus Code": item.bus_code,
@@ -323,12 +339,14 @@ export default function useScheduleData() {
     const wsSchedules = XLSX.utils.json_to_sheet(scheduleData);
     XLSX.utils.book_append_sheet(wb, wsSchedules, "Schedules");
 
-    const allPassengers: any[] = [];
-    for (const schedule of scheduleList) {
-      const d = new Date(schedule.travel_date);
-      d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
-      const formattedDate = d.toISOString().split("T")[0];
-      let formattedTime = schedule.travel_time;
+    // --- 2️⃣ Fetch all passengers in parallel ---
+    const fetchPassengerData = async (schedule: any) => {
+      const formattedDate = new Date(schedule.travel_date)
+        .toISOString()
+        .split("T")[0];
+
+      // Ensure HH:MM:SS format
+      let formattedTime = schedule.travel_time?.toString().trim() || "00:00";
       if (/AM|PM/i.test(formattedTime)) {
         const [time, modifier] = formattedTime.split(" ");
         let [hours, minutes] = time.split(":").map(Number);
@@ -337,7 +355,10 @@ export default function useScheduleData() {
         formattedTime = `${hours.toString().padStart(2, "0")}:${minutes
           .toString()
           .padStart(2, "0")}:00`;
-      } else if (!formattedTime.includes(":")) formattedTime = "00:00:00";
+      } else {
+        const [hours = "00", minutes = "00"] = formattedTime.split(":");
+        formattedTime = `${hours.padStart(2, "0")}:${minutes.padStart(2, "0")}:00`;
+      }
 
       try {
         const res = await fetch("/api/getBusTravelInfo", {
@@ -353,9 +374,10 @@ export default function useScheduleData() {
             sort_direction: "ASC",
           }),
         });
+
         const data = await res.json();
         if (res.ok && data.data && data.data.length > 0) {
-          const passengersWithSchedule = data.data.map((p: any) => ({
+          return data.data.map((p: any) => ({
             ...p,
             bus_code: schedule.bus_code,
             source_city: schedule.source_city,
@@ -363,15 +385,21 @@ export default function useScheduleData() {
             travel_date: formattedDate,
             travel_time: formattedTime,
           }));
-          allPassengers.push(...passengersWithSchedule);
         }
       } catch (err) {
         console.error("Error fetching passengers for schedule:", schedule, err);
       }
-    }
+      return [];
+    };
 
+    const passengerArrays = await Promise.all(
+      scheduleList.map((schedule) => fetchPassengerData(schedule)),
+    );
+    const allPassengers = passengerArrays.flat();
+
+    // --- 3️⃣ Add Passengers sheet ---
     if (allPassengers.length > 0) {
-      const passengerData = allPassengers.map((p, index) => ({
+      const passengerData = allPassengers.map((p: any, index: number) => ({
         SN: index + 1,
         "Bus Code": p.bus_code,
         "Source City": p.source_city,
@@ -383,10 +411,12 @@ export default function useScheduleData() {
         Seat: p.seat_number,
         Phone: p.phone,
       }));
+
       const wsPassengers = XLSX.utils.json_to_sheet(passengerData);
       XLSX.utils.book_append_sheet(wb, wsPassengers, "Passengers");
     }
 
+    // --- 4️⃣ Save Excel file ---
     XLSX.writeFile(wb, "BusData.xlsx");
   };
 
@@ -436,46 +466,43 @@ export default function useScheduleData() {
     }),
   };
 
-return {
-  status,
-  isOpenSort,
-  isOpenFilter,
-  toggleDropdownSort,
-  toggleDropdownFilter,
-  cityList,
-  sort,
-  sortIndex,
-  sortDirections,
-  handleSortClick,
-  filter,
-  selectedCities,
-  cityDropdownOpenIndex,
-  handleCitySelect,
-  matchesCity,
-  getCityName,
-  applyFilter,
-  handelFilterStart,
-  handelFilterEnd,
-  filterStart, // ✅ ADD THIS
-  filterEnd,   // ✅ ADD THIS
-  selectedMonths,
-  handleMonthClick,
-  months,
-  yearOptions,
-  selectedOption,
-  handleChange,
-  customStyles,
-  scheduleList,
-  exportToExcel,
-  handelExcel,
-  handelExcelTwo,
-  isExcel,
-  isExcelTwo,
-  loadingPassengers,
-  fromRef,
-  toRef,
-};
-
-
-
+  return {
+    status,
+    isOpenSort,
+    isOpenFilter,
+    toggleDropdownSort,
+    toggleDropdownFilter,
+    cityList,
+    sort,
+    sortIndex,
+    sortDirections,
+    handleSortClick,
+    filter,
+    selectedCities,
+    cityDropdownOpenIndex,
+    handleCitySelect,
+    matchesCity,
+    getCityName,
+    applyFilter,
+    handelFilterStart,
+    handelFilterEnd,
+    filterStart, // ✅ ADD THIS
+    filterEnd, // ✅ ADD THIS
+    selectedMonths,
+    handleMonthClick,
+    months,
+    yearOptions,
+    selectedOption,
+    handleChange,
+    customStyles,
+    scheduleList,
+    exportToExcel,
+    handelExcel,
+    handelExcelTwo,
+    isExcel,
+    isExcelTwo,
+    loadingPassengers,
+    fromRef,
+    toRef,
+  };
 }

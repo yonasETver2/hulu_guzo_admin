@@ -137,8 +137,8 @@ export default function CreateOfficeUser() {
                 ? "Creating..."
                 : "በመፍጠር ላይ..."
               : status.setting?.lang === "en"
-              ? "Create User"
-              : "ተጠቃሚ ይፍጠሩ"}
+                ? "Create User"
+                : "ተጠቃሚ ይፍጠሩ"}
           </button>
         </form>
       </div>

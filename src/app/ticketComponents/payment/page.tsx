@@ -95,7 +95,7 @@ function PaymentPage() {
       trips[1]?.passengers?.length * (trips[1]?.price_per_passenger || 0) || 0;
 
     try {
-      const res = await fetch("/apiTicket/addTripInfo", {
+      const res = await fetch("/api/addTripInfo", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

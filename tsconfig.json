@@ -28,13 +28,13 @@
     "**/*.ts",
     "**/*.tsx",
     ".next/types/**/*.ts",
-    "src/app/api/getReservedSeatDetails/route.js",
+    "src/app/api/getReservedSeatDetails/route.ts",
     "src/app/components/assignStation/StationRow/StationRowWithInfo",
     "src/app/components/scedule/ScheduleTable.jsx",
     "src/app/components/scedule/YearMonthDateSelector.jsx",
     "src/tools/constants.ts",
     "src/app/components/updateRoot/FilterDropdown.tsx",
     ".next/dev/types/**/*.ts"
-  ],
+, "src/app/apiTicket/checkPayment/route.ts", "src/app/api/stats/[providerId]/stats/route.js", "src/app/api/getBusSeats/route.js", "src/app/api/getBookedSeats/route.js", "src/app/api/deleteBusAssignment/route.js"  ],
   "exclude": ["node_modules"]
 }

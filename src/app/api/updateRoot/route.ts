@@ -1,22 +1,14 @@
 import { query } from "@/lib/db_hulu_guzo";
 import { CONST } from "@/tools/constants";
 
-const providerID = CONST.transporterID.id;
+const providerId = CONST.transporterID.id;
 
-// ✅ Type the request parameter as Request
+// Convert empty strings or undefined to null
+const safe = (val: any) => (val === undefined || val === "" ? null : val);
+
 export async function POST(request: Request) {
   try {
-    const body = (await request.json()) as {
-      assignBusId: string | number;
-      sourceCity: string;
-      sourceCityAmh: string;
-      destinationCity: string;
-      destinationCityAmh: string;
-      date: string;
-      time: string;
-      pricePerSeat: number;
-    };
-
+    const body = await request.json();
     const {
       assignBusId,
       sourceCity,
@@ -28,7 +20,6 @@ export async function POST(request: Request) {
       pricePerSeat,
     } = body;
 
-    // ✅ Validate required fields
     if (
       !assignBusId ||
       !sourceCity ||
@@ -41,35 +32,43 @@ export async function POST(request: Request) {
     ) {
       return new Response(
         JSON.stringify({ success: false, message: "Missing required fields" }),
-        { status: 400, headers: { "Content-Type": "application/json" } }
+        { status: 400, headers: { "Content-Type": "application/json" } },
       );
     }
 
-    // ✅ Call stored procedure
-    await query("CALL UpdateBusAssignment(?, ?, ?, ?, ?, ?, ?, ?, ?)", [
-      assignBusId,
-      sourceCity,
-      sourceCityAmh,
-      destinationCity,
-      destinationCityAmh,
-      date,
-      time,
-      pricePerSeat,
-      providerID,
-    ]);
+    await query(
+      `SELECT * FROM update_bus_assignment (
+        $1::int, $2::text, $3::text, $4::text, $5::text, 
+        $6::date, $7::time, $8::numeric, $9::int
+      )`,
+      [
+        assignBusId,
+        safe(sourceCity),
+        safe(sourceCityAmh),
+        safe(destinationCity),
+        safe(destinationCityAmh),
+        safe(date),
+        safe(time),
+        pricePerSeat,
+        providerId,
+      ],
+    );
 
     return new Response(
       JSON.stringify({
         success: true,
         message: "Bus assignment updated successfully",
       }),
-      { status: 200, headers: { "Content-Type": "application/json" } }
+      { status: 200, headers: { "Content-Type": "application/json" } },
     );
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("UpdateBusAssignment API Error:", error);
-    return new Response(
-      JSON.stringify({ success: false, message: error.message }),
-      { status: 500, headers: { "Content-Type": "application/json" } }
-    );
+
+    const message = error instanceof Error ? error.message : String(error);
+
+    return new Response(JSON.stringify({ success: false, message }), {
+      status: 500,
+      headers: { "Content-Type": "application/json" },
+    });
   }
 }

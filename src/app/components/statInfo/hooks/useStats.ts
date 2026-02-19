@@ -13,12 +13,16 @@ export default function useStats() {
     seatUtilization: [],
   });
 
-  const loadStats = async (fromDate: string, toDate: string, busCodes: string[]) => {
+  const loadStats = async (
+    fromDate: string,
+    toDate: string,
+    busCodes: string[],
+  ) => {
     try {
       const busParam = busCodes.includes("ALL") ? "" : busCodes.join(",");
 
       const res = await fetch(
-        `/api/stats/${providerId}/stats?from=${fromDate}&to=${toDate}&bus=${busParam}`
+        `/api/stats/${providerId}/stats?from=${fromDate}&to=${toDate}&bus=${busParam}`,
       );
 
       if (!res.ok) throw new Error("Failed to fetch stats");

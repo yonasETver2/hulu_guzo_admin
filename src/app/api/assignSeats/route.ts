@@ -9,27 +9,36 @@ export async function POST(req: Request) {
     if (!category_type || !seat_data || !in_layout) {
       return NextResponse.json(
         { success: false, error: "category_type and seat_data are required" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
-    // Call the updated procedure
-    await query("CALL assignSeatsByBusCategory(?, ?, ?,  ?)", [
-      CONST.transporterID.id, // provider_id
-      category_type, // category_type
-      JSON.stringify(seat_data), // seat data JSON with seat_number, row, col
-      JSON.stringify(in_layout),
-    ]);
+    // ✅ Neon/Postgres CALL syntax with placeholders and type casts
+   await query(
+  `SELECT * FROM assign_seats_by_bus_category (
+    $1::int,
+    $2::text,
+    $3::jsonb,
+    $4::jsonb
+  )`,
+  [
+    CONST.transporterID.id,
+    category_type,
+    JSON.stringify(seat_data),
+    JSON.stringify(in_layout),
+  ],
+);
+
 
     return NextResponse.json({
       success: true,
       message: "Seats assigned successfully",
     });
   } catch (err: any) {
-    console.error(err);
+    console.error("assignSeatsByBusCategory API Error:", err);
     return NextResponse.json(
       { success: false, error: err.message || "Failed to assign seats" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

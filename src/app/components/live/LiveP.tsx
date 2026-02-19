@@ -18,65 +18,39 @@ export default function LiveP() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const [sortConfig, setSortConfig] = useState({
-    column: "BusCode",
-    direction: "asc",
-  });
+  const [sortConfig, setSortConfig] = useState({ column: "BusCode", direction: "asc" });
 
   const handelInfo = (index: number | null) => setIsInfo(index);
   const toggleDropdownSort = () => setIsOpenSort(!isOpenSort);
 
-  const handleSort = async (column: string) => {
-    setSortConfig((prev) => ({
-      column,
-      direction:
-        prev.column === column && prev.direction === "asc" ? "desc" : "asc",
-    }));
-    toggleDropdownSort();
+  const fetchLiveData = async (column = sortConfig.column, direction = sortConfig.direction) => {
     try {
       setLoading(true);
       const res = await fetch("/api/getReservedSeatsByProvider", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          sortColumn: column,
-          sortDirection:
-            sortConfig.column === column && sortConfig.direction === "asc"
-              ? "desc"
-              : "asc",
-        }),
+        body: JSON.stringify({ sortColumn: column, sortDirection: direction }),
       });
       const data = await res.json();
       if (!data.success) throw new Error(data.message || "Failed to load data");
       setLiveData(data.data || []);
+      setError("");
     } catch (err: any) {
-      console.error(err);
+      console.error("Fetch Error:", err);
       setError(err.message);
     } finally {
       setLoading(false);
     }
   };
 
-  useEffect(() => {
-    async function fetchLiveData() {
-      try {
-        setLoading(true);
-        const res = await fetch("/api/getReservedSeatsByProvider", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-        });
-        const data = await res.json();
-        if (!data.success)
-          throw new Error(data.message || "Failed to load data");
-        setLiveData(data.data || []);
-      } catch (err: any) {
-        console.error("Fetch Error:", err);
-        setError(err.message);
-      } finally {
-        setLoading(false);
-      }
-    }
+  const handleSort = (column: string) => {
+    const newDirection = sortConfig.column === column && sortConfig.direction === "asc" ? "desc" : "asc";
+    setSortConfig({ column, direction: newDirection });
+    toggleDropdownSort();
+    fetchLiveData(column, newDirection);
+  };
 
+  useEffect(() => {
     fetchLiveData();
     const interval = setInterval(fetchLiveData, 30000);
     return () => clearInterval(interval);
@@ -84,39 +58,21 @@ export default function LiveP() {
 
   return (
     <div className="px-4">
-      <MenuToggleButton
-        menuVisible={menuVisible}
-        setMenuVisible={setMenuVisible}
-      />
+      <MenuToggleButton menuVisible={menuVisible} setMenuVisible={setMenuVisible} />
       <SideMenu menuVisible={menuVisible} count={13} />
 
-      <div
-        className={`fixed top-0 left-0 w-full flex justify-center z-40 pt-27 pb-6 md-li-ex lg:pb-4 ${
-          status.setting?.theme === "light" ? "bg-white" : "bg-black"
-        }`}
-      >
+      <div className={`fixed top-0 left-0 w-full flex justify-center z-40 pt-27 pb-6 md-li-ex lg:pb-4 ${status.setting?.theme === "light" ? "bg-white" : "bg-black"}`}>
         <p className="text-lg sm:text-2xl font-semibold">
-          {status.setting?.lang === "en"
-            ? "Watch Live Data"
-            : "የቀጥታ መረጃዎችን ይመልከቱ"}
+          {status.setting?.lang === "en" ? "Watch Live Data" : "የቀጥታ መረጃዎችን ይመልከቱ"}
         </p>
       </div>
 
       <div className="mt-20 sm:mt-22 md:mt-11 lg:mt-12">
-        <div
-          className={`sticky ss-top ff-top top-40 md:top-40 lg:top-40 ${
-            status.setting?.theme === "light" ? "bg-white" : "bg-black"
-          }`}
-        >
-          <div className="flex justify-center px-4 ">
+        <div className={`sticky ss-top ff-top top-40 md:top-40 lg:top-40 ${status.setting?.theme === "light" ? "bg-white" : "bg-black"}`}>
+          <div className="flex justify-center px-4">
             <div className="w-full md:w-[1140px] space-y-3">
               <div className="flex justify-end items-center w-full">
-                <SortDropdown
-                  isOpenSort={isOpenSort}
-                  toggleDropdownSort={toggleDropdownSort}
-                  handleSort={handleSort}
-                  sortConfig={sortConfig}
-                />
+                <SortDropdown isOpenSort={isOpenSort} toggleDropdownSort={toggleDropdownSort} handleSort={handleSort} sortConfig={sortConfig} />
               </div>
             </div>
           </div>
@@ -132,41 +88,20 @@ export default function LiveP() {
         <div className="w-full sm:mt-1 md:mt-10">
           <div className="flex justify-center">
             <div className="p-4 space-y-2 overflow-x-auto">
-              <div
-                className={`scrollable-hiden w-full md:h-[420px] overflow-y-auto `}
-              >
+              <div className={`scrollable-hiden w-full md:h-[420px] overflow-y-auto`}>
                 {loading ? (
-                  <p
-                    className={`text-center py-4 px-4 ${
-                      status.setting?.theme === "light"
-                        ? "bg-gray-50"
-                        : "bg-gray-800"
-                    }`}
-                  >
-                    {status.setting?.lang === "en"
-                      ? "Loading live data..."
-                      : "የቀጥታ መረጃ በመጫን ላይ..."}
+                  <p className={`text-center py-4 px-4 ${status.setting?.theme === "light" ? "bg-gray-50" : "bg-gray-800"}`}>
+                    {status.setting?.lang === "en" ? "Loading live data..." : "የቀጥታ መረጃ በመጫን ላይ..."}
                   </p>
                 ) : error ? (
-                  <p className="text-center py-4 text-red-500">
-                    Error: {error}
-                  </p>
+                  <p className="text-center py-4 text-red-500">Error: {error}</p>
                 ) : liveData.length === 0 ? (
                   <p className="text-center py-4 text-gray-600">
-                    No reserved seats found.{" "}
-                    {status.setting?.lang === "en"
-                      ? "No reserved seats found."
-                      : "የተያዘ ወንበር አልተግኘም።"}
+                    {status.setting?.lang === "en" ? "No reserved seats found." : "የተያዘ ወንበር አልተግኘም።"}
                   </p>
                 ) : (
                   liveData.map((item, index) => (
-                    <LiveTableRow
-                      key={index}
-                      item={item}
-                      index={index}
-                      isInfo={isInfo}
-                      handelInfo={handelInfo}
-                    />
+                    <LiveTableRow key={index} item={item} index={index} isInfo={isInfo} handelInfo={handelInfo} />
                   ))
                 )}
               </div>

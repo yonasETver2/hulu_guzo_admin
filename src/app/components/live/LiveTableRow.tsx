@@ -58,8 +58,8 @@ export default function LiveTableRow({
                 ? formatGreg12Hour(new Date(`1970-01-01T${item.TripTime}`))
                 : formatEthiopianTime(
                     parseAmPmTime(
-                      formatGreg12Hour(new Date(`1970-01-01T${item.TripTime}`))
-                    )
+                      formatGreg12Hour(new Date(`1970-01-01T${item.TripTime}`)),
+                    ),
                   )}
             </p>
           </div>
